@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>ストップウォッチ DD:HH:MM:SS</title>
+    <title>ストップウォッチ HH:MM:SS</title>
     <style>
         * {
             margin: 0;
@@ -17,44 +17,42 @@
             justify-content: center;
             align-items: center;
             min-height: 100vh;
-            background: #f8f9fa;
+            background: white;
             margin: 0;
         }
 
         .container {
             background: white;
             padding: 2rem;
-            border-radius: 8px;
-            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
             text-align: center;
             max-width: 600px;
         }
 
         h1 {
-            color: #333;
-            margin-bottom: 1rem;
-            font-size: 1.2rem;
+            color: #666;
+            margin-bottom: 1.5rem;
+            font-size: 1rem;
             font-weight: normal;
         }
 
         .time-display {
-            font-size: 5rem;
-            font-weight: bold;
+            font-size: 6rem;
+            font-weight: normal;
             color: #00a8e8;
-            margin: 1rem 0;
+            margin: 2rem 0;
             letter-spacing: 0.05em;
-            font-family: 'Courier New', monospace;
+            font-family: 'Arial', 'Helvetica', sans-serif;
         }
 
         .initial-time {
-            margin: 2rem 0;
+            margin: 2rem 0 3rem 0;
         }
 
         .initial-time label {
             display: block;
-            margin-bottom: 0.5rem;
-            color: #555;
-            font-size: 1rem;
+            margin-bottom: 0.75rem;
+            color: #888;
+            font-size: 0.9rem;
         }
 
         .time-inputs {
@@ -71,25 +69,26 @@
         }
 
         .time-input-group label {
-            font-size: 0.8rem;
-            color: #777;
+            font-size: 0.75rem;
+            color: #aaa;
             margin-bottom: 0.25rem;
         }
 
         input[type="number"] {
             width: 70px;
-            padding: 0.5rem;
+            padding: 0.6rem;
             font-size: 1.1rem;
             text-align: center;
-            border: 1px solid #ddd;
-            border-radius: 4px;
-            font-family: 'Courier New', monospace;
+            border: 1px solid #e0e0e0;
+            border-radius: 2px;
+            font-family: 'Arial', sans-serif;
+            background: #fafafa;
         }
 
         input[type="number"]:focus {
             outline: none;
             border-color: #00a8e8;
-            box-shadow: 0 0 0 2px rgba(0, 168, 232, 0.1);
+            background: white;
         }
 
         .controls {
@@ -100,47 +99,47 @@
         }
 
         button {
-            padding: 0.75rem 1.5rem;
-            font-size: 1rem;
-            font-weight: 500;
-            border: 2px solid #00a8e8;
-            border-radius: 4px;
+            padding: 0.8rem 2rem;
+            font-size: 0.95rem;
+            font-weight: normal;
+            border: 1px solid #e0e0e0;
+            border-radius: 2px;
             cursor: pointer;
-            transition: all 0.2s ease;
+            transition: all 0.15s ease;
             font-family: inherit;
             background: white;
-            color: #00a8e8;
+            color: #666;
         }
 
         button:hover {
-            background: #00a8e8;
-            color: white;
+            background: #f8f8f8;
         }
 
         button:active {
-            transform: scale(0.98);
+            background: #f0f0f0;
         }
 
         #startStopBtn {
             background: #00a8e8;
             color: white;
+            border-color: #00a8e8;
             min-width: 120px;
         }
 
         #startStopBtn:hover {
             background: #0096d1;
+            border-color: #0096d1;
         }
 
         #resetBtn {
             background: white;
-            color: #666;
-            border-color: #ddd;
+            color: #999;
+            border-color: #e0e0e0;
         }
 
         #resetBtn:hover {
-            background: #f8f9fa;
-            border-color: #bbb;
-            color: #333;
+            background: #fafafa;
+            color: #666;
         }
 
         button:disabled {
@@ -163,18 +162,14 @@
     <div class="container">
         <h1>ストップウォッチ</h1>
 
-        <div class="time-display" id="display">00:00:00:00</div>
+        <div class="time-display" id="display">00:00:00</div>
 
         <div class="initial-time">
             <label>開始時間を設定</label>
             <div class="time-inputs">
                 <div class="time-input-group">
-                    <label>日</label>
-                    <input type="number" id="days" min="0" max="99" value="0">
-                </div>
-                <div class="time-input-group">
                     <label>時</label>
-                    <input type="number" id="hours" min="0" max="23" value="0">
+                    <input type="number" id="hours" min="0" max="99" value="0">
                 </div>
                 <div class="time-input-group">
                     <label>分</label>
@@ -203,18 +198,16 @@
         const display = document.getElementById('display');
         const startStopBtn = document.getElementById('startStopBtn');
         const resetBtn = document.getElementById('resetBtn');
-        const daysInput = document.getElementById('days');
         const hoursInput = document.getElementById('hours');
         const minutesInput = document.getElementById('minutes');
         const secondsInput = document.getElementById('seconds');
 
         function formatTime(totalSeconds) {
-            const days = Math.floor(totalSeconds / 86400);
-            const hours = Math.floor((totalSeconds % 86400) / 3600);
+            const hours = Math.floor(totalSeconds / 3600);
             const minutes = Math.floor((totalSeconds % 3600) / 60);
             const seconds = totalSeconds % 60;
 
-            return `${String(days).padStart(2, '0')}:${String(hours).padStart(2, '0')}:${String(minutes).padStart(2, '0')}:${String(seconds).padStart(2, '0')}`;
+            return `${String(hours).padStart(2, '0')}:${String(minutes).padStart(2, '0')}:${String(seconds).padStart(2, '0')}`;
         }
 
         function updateDisplay() {
@@ -223,15 +216,13 @@
         }
 
         function getInitialTimeInSeconds() {
-            const days = parseInt(daysInput.value) || 0;
             const hours = parseInt(hoursInput.value) || 0;
             const minutes = parseInt(minutesInput.value) || 0;
             const seconds = parseInt(secondsInput.value) || 0;
-            return days * 86400 + hours * 3600 + minutes * 60 + seconds;
+            return hours * 3600 + minutes * 60 + seconds;
         }
 
         function toggleInputs(disabled) {
-            daysInput.disabled = disabled;
             hoursInput.disabled = disabled;
             minutesInput.disabled = disabled;
             secondsInput.disabled = disabled;
@@ -271,7 +262,7 @@
         });
 
         // 初期表示更新
-        [daysInput, hoursInput, minutesInput, secondsInput].forEach(input => {
+        [hoursInput, minutesInput, secondsInput].forEach(input => {
             input.addEventListener('input', () => {
                 if (!isRunning && elapsedTime === 0) {
                     display.textContent = formatTime(getInitialTimeInSeconds());
