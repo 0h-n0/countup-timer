@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>ストップウォッチ HH:MM:SS</title>
+    <title>しんじさん、テラリア専用タイマー</title>
     <style>
         * {
             margin: 0;
@@ -66,12 +66,51 @@
             display: flex;
             flex-direction: column;
             align-items: center;
+            gap: 0.5rem;
         }
 
         .time-input-group label {
             font-size: 0.75rem;
             color: #aaa;
-            margin-bottom: 0.25rem;
+            margin-bottom: 0;
+        }
+
+        .input-with-buttons {
+            display: flex;
+            flex-direction: column;
+            gap: 0.25rem;
+        }
+
+        .increment-buttons {
+            display: flex;
+            gap: 0.25rem;
+        }
+
+        .increment-btn {
+            width: 34px;
+            height: 32px;
+            padding: 0;
+            font-size: 1.2rem;
+            font-weight: bold;
+            border: 1px solid #e0e0e0;
+            border-radius: 2px;
+            cursor: pointer;
+            background: white;
+            color: #00a8e8;
+            transition: all 0.15s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .increment-btn:hover {
+            background: #00a8e8;
+            color: white;
+            border-color: #00a8e8;
+        }
+
+        .increment-btn:active {
+            transform: scale(0.95);
         }
 
         input[type="number"] {
@@ -91,76 +130,86 @@
             background: white;
         }
 
+        /* Hide default number input spinners */
+        input[type="number"]::-webkit-inner-spin-button,
+        input[type="number"]::-webkit-outer-spin-button {
+            -webkit-appearance: none;
+            margin: 0;
+        }
+        input[type="number"] {
+            -moz-appearance: textfield;
+        }
+
         .controls {
             display: flex;
-            gap: 1rem;
+            gap: 0.75rem;
             justify-content: center;
             margin-top: 2rem;
         }
 
-        button {
-            padding: 0.8rem 2rem;
-            font-size: 0.95rem;
-            font-weight: normal;
-            border: 1px solid #e0e0e0;
-            border-radius: 2px;
+        .control-btn {
+            padding: 1rem 2.5rem;
+            font-size: 1.1rem;
+            font-weight: 600;
+            border: 2px solid;
+            border-radius: 4px;
             cursor: pointer;
-            transition: all 0.15s ease;
+            transition: all 0.2s ease;
             font-family: inherit;
-            background: white;
-            color: #666;
+            min-width: 140px;
         }
 
-        button:hover {
-            background: #f8f8f8;
+        .control-btn:active {
+            transform: scale(0.97);
         }
 
-        button:active {
-            background: #f0f0f0;
+        .control-btn:disabled {
+            opacity: 0.4;
+            cursor: not-allowed;
         }
 
-        #startStopBtn {
+        #startBtn {
             background: #00a8e8;
             color: white;
             border-color: #00a8e8;
-            min-width: 120px;
         }
 
-        #startStopBtn:hover {
+        #startBtn:hover:not(:disabled) {
             background: #0096d1;
             border-color: #0096d1;
         }
 
+        #stopBtn {
+            background: #dc3545;
+            color: white;
+            border-color: #dc3545;
+        }
+
+        #stopBtn:hover:not(:disabled) {
+            background: #c82333;
+            border-color: #c82333;
+        }
+
         #resetBtn {
             background: white;
-            color: #999;
-            border-color: #e0e0e0;
+            color: #666;
+            border-color: #ddd;
         }
 
         #resetBtn:hover {
-            background: #fafafa;
-            color: #666;
+            background: #f8f8f8;
+            border-color: #bbb;
         }
 
         button:disabled {
             opacity: 0.5;
             cursor: not-allowed;
         }
-
-        .running {
-            background: #dc3545 !important;
-            border-color: #dc3545 !important;
-        }
-
-        .running:hover {
-            background: #c82333 !important;
-            border-color: #c82333 !important;
-        }
     </style>
 </head>
 <body>
     <div class="container">
-        <h1>ストップウォッチ</h1>
+        <h1>しんじさん、テラリア専用タイマー</h1>
 
         <div class="time-display" id="display">00:00:00</div>
 
@@ -169,22 +218,41 @@
             <div class="time-inputs">
                 <div class="time-input-group">
                     <label>時</label>
-                    <input type="number" id="hours" min="0" max="99" value="0">
+                    <div class="input-with-buttons">
+                        <input type="number" id="hours" min="0" max="99" value="0">
+                        <div class="increment-buttons">
+                            <button class="increment-btn" onclick="changeValue('hours', -1)">−</button>
+                            <button class="increment-btn" onclick="changeValue('hours', 1)">＋</button>
+                        </div>
+                    </div>
                 </div>
                 <div class="time-input-group">
                     <label>分</label>
-                    <input type="number" id="minutes" min="0" max="59" value="0">
+                    <div class="input-with-buttons">
+                        <input type="number" id="minutes" min="0" max="59" value="0">
+                        <div class="increment-buttons">
+                            <button class="increment-btn" onclick="changeValue('minutes', -1)">−</button>
+                            <button class="increment-btn" onclick="changeValue('minutes', 1)">＋</button>
+                        </div>
+                    </div>
                 </div>
                 <div class="time-input-group">
                     <label>秒</label>
-                    <input type="number" id="seconds" min="0" max="59" value="0">
+                    <div class="input-with-buttons">
+                        <input type="number" id="seconds" min="0" max="59" value="0">
+                        <div class="increment-buttons">
+                            <button class="increment-btn" onclick="changeValue('seconds', -1)">−</button>
+                            <button class="increment-btn" onclick="changeValue('seconds', 1)">＋</button>
+                        </div>
+                    </div>
                 </div>
             </div>
         </div>
 
         <div class="controls">
-            <button id="startStopBtn">スタート</button>
-            <button id="resetBtn">リセット</button>
+            <button id="startBtn" class="control-btn">スタート</button>
+            <button id="stopBtn" class="control-btn" disabled>ストップ</button>
+            <button id="resetBtn" class="control-btn">リセット</button>
         </div>
     </div>
 
@@ -196,11 +264,30 @@
         let initialTime = 0;
 
         const display = document.getElementById('display');
-        const startStopBtn = document.getElementById('startStopBtn');
+        const startBtn = document.getElementById('startBtn');
+        const stopBtn = document.getElementById('stopBtn');
         const resetBtn = document.getElementById('resetBtn');
         const hoursInput = document.getElementById('hours');
         const minutesInput = document.getElementById('minutes');
         const secondsInput = document.getElementById('seconds');
+
+        function changeValue(inputId, delta) {
+            const input = document.getElementById(inputId);
+            let value = parseInt(input.value) || 0;
+            value += delta;
+
+            // Apply min/max constraints
+            const min = parseInt(input.min) || 0;
+            const max = parseInt(input.max) || 99;
+            value = Math.max(min, Math.min(max, value));
+
+            input.value = value;
+
+            // Trigger input event to update display
+            if (!isRunning && elapsedTime === 0) {
+                display.textContent = formatTime(getInitialTimeInSeconds());
+            }
+        }
 
         function formatTime(totalSeconds) {
             const hours = Math.floor(totalSeconds / 3600);
@@ -228,26 +315,26 @@
             secondsInput.disabled = disabled;
         }
 
-        startStopBtn.addEventListener('click', () => {
-            if (!isRunning) {
-                // スタート
-                if (elapsedTime === 0) {
-                    initialTime = getInitialTimeInSeconds();
-                }
-                startTime = Date.now();
-                intervalId = setInterval(updateDisplay, 10);
-                isRunning = true;
-                startStopBtn.textContent = 'ストップ';
-                startStopBtn.classList.add('running');
-                toggleInputs(true);
-            } else {
-                // ストップ
-                clearInterval(intervalId);
-                elapsedTime += Date.now() - startTime;
-                isRunning = false;
-                startStopBtn.textContent = 'スタート';
-                startStopBtn.classList.remove('running');
+        startBtn.addEventListener('click', () => {
+            // スタート
+            if (elapsedTime === 0) {
+                initialTime = getInitialTimeInSeconds();
             }
+            startTime = Date.now();
+            intervalId = setInterval(updateDisplay, 10);
+            isRunning = true;
+            startBtn.disabled = true;
+            stopBtn.disabled = false;
+            toggleInputs(true);
+        });
+
+        stopBtn.addEventListener('click', () => {
+            // ストップ
+            clearInterval(intervalId);
+            elapsedTime += Date.now() - startTime;
+            isRunning = false;
+            startBtn.disabled = false;
+            stopBtn.disabled = true;
         });
 
         resetBtn.addEventListener('click', () => {
@@ -255,8 +342,8 @@
             isRunning = false;
             elapsedTime = 0;
             initialTime = 0;
-            startStopBtn.textContent = 'スタート';
-            startStopBtn.classList.remove('running');
+            startBtn.disabled = false;
+            stopBtn.disabled = true;
             toggleInputs(false);
             display.textContent = formatTime(getInitialTimeInSeconds());
         });
