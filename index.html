@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ストップウォッチ DD:HH:MM:SS</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Arial', 'Helvetica', sans-serif;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            background: #f8f9fa;
+            margin: 0;
+        }
+
+        .container {
+            background: white;
+            padding: 2rem;
+            border-radius: 8px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+            text-align: center;
+            max-width: 600px;
+        }
+
+        h1 {
+            color: #333;
+            margin-bottom: 1rem;
+            font-size: 1.2rem;
+            font-weight: normal;
+        }
+
+        .time-display {
+            font-size: 5rem;
+            font-weight: bold;
+            color: #00a8e8;
+            margin: 1rem 0;
+            letter-spacing: 0.05em;
+            font-family: 'Courier New', monospace;
+        }
+
+        .initial-time {
+            margin: 2rem 0;
+        }
+
+        .initial-time label {
+            display: block;
+            margin-bottom: 0.5rem;
+            color: #555;
+            font-size: 1rem;
+        }
+
+        .time-inputs {
+            display: flex;
+            justify-content: center;
+            gap: 0.5rem;
+            margin-bottom: 1rem;
+        }
+
+        .time-input-group {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .time-input-group label {
+            font-size: 0.8rem;
+            color: #777;
+            margin-bottom: 0.25rem;
+        }
+
+        input[type="number"] {
+            width: 70px;
+            padding: 0.5rem;
+            font-size: 1.1rem;
+            text-align: center;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            font-family: 'Courier New', monospace;
+        }
+
+        input[type="number"]:focus {
+            outline: none;
+            border-color: #00a8e8;
+            box-shadow: 0 0 0 2px rgba(0, 168, 232, 0.1);
+        }
+
+        .controls {
+            display: flex;
+            gap: 1rem;
+            justify-content: center;
+            margin-top: 2rem;
+        }
+
+        button {
+            padding: 0.75rem 1.5rem;
+            font-size: 1rem;
+            font-weight: 500;
+            border: 2px solid #00a8e8;
+            border-radius: 4px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            font-family: inherit;
+            background: white;
+            color: #00a8e8;
+        }
+
+        button:hover {
+            background: #00a8e8;
+            color: white;
+        }
+
+        button:active {
+            transform: scale(0.98);
+        }
+
+        #startStopBtn {
+            background: #00a8e8;
+            color: white;
+            min-width: 120px;
+        }
+
+        #startStopBtn:hover {
+            background: #0096d1;
+        }
+
+        #resetBtn {
+            background: white;
+            color: #666;
+            border-color: #ddd;
+        }
+
+        #resetBtn:hover {
+            background: #f8f9fa;
+            border-color: #bbb;
+            color: #333;
+        }
+
+        button:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .running {
+            background: #dc3545 !important;
+            border-color: #dc3545 !important;
+        }
+
+        .running:hover {
+            background: #c82333 !important;
+            border-color: #c82333 !important;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>ストップウォッチ</h1>
+
+        <div class="time-display" id="display">00:00:00:00</div>
+
+        <div class="initial-time">
+            <label>開始時間を設定</label>
+            <div class="time-inputs">
+                <div class="time-input-group">
+                    <label>日</label>
+                    <input type="number" id="days" min="0" max="99" value="0">
+                </div>
+                <div class="time-input-group">
+                    <label>時</label>
+                    <input type="number" id="hours" min="0" max="23" value="0">
+                </div>
+                <div class="time-input-group">
+                    <label>分</label>
+                    <input type="number" id="minutes" min="0" max="59" value="0">
+                </div>
+                <div class="time-input-group">
+                    <label>秒</label>
+                    <input type="number" id="seconds" min="0" max="59" value="0">
+                </div>
+            </div>
+        </div>
+
+        <div class="controls">
+            <button id="startStopBtn">スタート</button>
+            <button id="resetBtn">リセット</button>
+        </div>
+    </div>
+
+    <script>
+        let isRunning = false;
+        let intervalId = null;
+        let startTime = 0;
+        let elapsedTime = 0;
+        let initialTime = 0;
+
+        const display = document.getElementById('display');
+        const startStopBtn = document.getElementById('startStopBtn');
+        const resetBtn = document.getElementById('resetBtn');
+        const daysInput = document.getElementById('days');
+        const hoursInput = document.getElementById('hours');
+        const minutesInput = document.getElementById('minutes');
+        const secondsInput = document.getElementById('seconds');
+
+        function formatTime(totalSeconds) {
+            const days = Math.floor(totalSeconds / 86400);
+            const hours = Math.floor((totalSeconds % 86400) / 3600);
+            const minutes = Math.floor((totalSeconds % 3600) / 60);
+            const seconds = totalSeconds % 60;
+
+            return `${String(days).padStart(2, '0')}:${String(hours).padStart(2, '0')}:${String(minutes).padStart(2, '0')}:${String(seconds).padStart(2, '0')}`;
+        }
+
+        function updateDisplay() {
+            const currentTime = Math.floor((Date.now() - startTime + elapsedTime) / 1000) + initialTime;
+            display.textContent = formatTime(currentTime);
+        }
+
+        function getInitialTimeInSeconds() {
+            const days = parseInt(daysInput.value) || 0;
+            const hours = parseInt(hoursInput.value) || 0;
+            const minutes = parseInt(minutesInput.value) || 0;
+            const seconds = parseInt(secondsInput.value) || 0;
+            return days * 86400 + hours * 3600 + minutes * 60 + seconds;
+        }
+
+        function toggleInputs(disabled) {
+            daysInput.disabled = disabled;
+            hoursInput.disabled = disabled;
+            minutesInput.disabled = disabled;
+            secondsInput.disabled = disabled;
+        }
+
+        startStopBtn.addEventListener('click', () => {
+            if (!isRunning) {
+                // スタート
+                if (elapsedTime === 0) {
+                    initialTime = getInitialTimeInSeconds();
+                }
+                startTime = Date.now();
+                intervalId = setInterval(updateDisplay, 10);
+                isRunning = true;
+                startStopBtn.textContent = 'ストップ';
+                startStopBtn.classList.add('running');
+                toggleInputs(true);
+            } else {
+                // ストップ
+                clearInterval(intervalId);
+                elapsedTime += Date.now() - startTime;
+                isRunning = false;
+                startStopBtn.textContent = 'スタート';
+                startStopBtn.classList.remove('running');
+            }
+        });
+
+        resetBtn.addEventListener('click', () => {
+            clearInterval(intervalId);
+            isRunning = false;
+            elapsedTime = 0;
+            initialTime = 0;
+            startStopBtn.textContent = 'スタート';
+            startStopBtn.classList.remove('running');
+            toggleInputs(false);
+            display.textContent = formatTime(getInitialTimeInSeconds());
+        });
+
+        // 初期表示更新
+        [daysInput, hoursInput, minutesInput, secondsInput].forEach(input => {
+            input.addEventListener('input', () => {
+                if (!isRunning && elapsedTime === 0) {
+                    display.textContent = formatTime(getInitialTimeInSeconds());
+                }
+            });
+        });
+
+        // 初期表示
+        display.textContent = formatTime(0);
+    </script>
+</body>
+</html>
